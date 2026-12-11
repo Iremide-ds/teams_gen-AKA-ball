@@ -1,0 +1,36 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'app_database.g.dart';
+
+class StoredPlayers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get mentalityId => text()();
+  IntColumn get rating => integer()();
+  BoolColumn get playing => boolean().withDefault(const Constant(true))();
+
+  /// JSON list of position names; empty for players saved before positions.
+  TextColumn get positions => text().withDefault(const Constant('[]'))();
+}
+
+@DriftDatabase(tables: [StoredPlayers])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: _databaseName));
+
+  static const _databaseName = 'ball';
+  static const _positionsAddedInVersion = 2;
+
+  @override
+  int get schemaVersion => _positionsAddedInVersion;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < _positionsAddedInVersion) {
+        await migrator.addColumn(storedPlayers, storedPlayers.positions);
+      }
+    },
+  );
+}

@@ -1,0 +1,32 @@
+name: ball
+description: "Builds balanced five-a-side teams from a pool of players."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  hooks_riverpod: ^3.5.0
+  go_router: ^18.1.5
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  share_plus: ^13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+  path: ^1.9.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/football_players.png

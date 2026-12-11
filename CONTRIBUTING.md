@@ -1,0 +1,148 @@
+# Contributing to ball
+
+Thanks for helping improve ball. This guide covers how to set up the project,
+the conventions the code follows, and what to check before you submit a change.
+
+## Setup
+
+1. Install [FVM](https://fvm.app/), then install the Flutter version pinned in
+   [.fvmrc](.fvmrc) (currently 3.50.0):
+
+   ```sh
+   fvm install
+   ```
+2. Fetch dependencies:
+
+   ```sh
+   fvm flutter pub get
+   ```
+
+3. Run the app. The sample environment is the quickest way to try a change,
+   because it starts with players and never touches the on-device database:
+
+   ```sh
+   fvm flutter run -t lib/main_sample.dart
+   ```
+
+   Use `lib/main.dart` to test against the live Drift database.
+
+Always run Flutter and Dart through `fvm` so everyone builds with the same SDK.
+To upgrade Flutter, run `fvm use <version>`, which updates `.fvmrc`, and
+commit the change.
+
+## Project layout
+
+Code lives under `lib/src/`, split into layers:
+
+- `app/`: the root widget and bootstrap.
+- `core/`: app-wide concerns such as the environment, routing, theme,
+  logging and notifications.
+- `features/<feature>/`: one folder per feature (`home`, `player_pool`,
+  `team_generator`, `teams`), each split into:
+  - `domain/`: models and use cases with no Flutter UI code.
+  - `presentation/`: `pages/`, `widgets/` and `view_models/`.
+- `shared/`: data, models, state and widgets used by more than one feature.
+
+Put new code in the feature that owns it. Move it to `shared/` only once a
+second feature needs it.
+
+## Code conventions
+
+- **Lints**: the project uses `flutter_lints`. `fvm flutter analyze` must
+  report no issues.
+- **Formatting**: run `fvm dart format .` before committing.
+- **Imports**: use package imports (`package:ball/...`), not relative imports.
+- **State**: use Riverpod providers and controllers. Read the environment
+  through `environmentProvider`; don't branch on entry points elsewhere.
+- **Data access**: go through `PlayerPoolRepository`. Any change to the
+  interface needs matching changes in both `LivePlayerPoolRepository` and
+  `SamplePlayerPoolRepository`.
+- **Navigation**: add pages as `AppRoute` subclasses in
+  [routes.dart](lib/src/core/router/routes.dart) and register them in
+  `appRoutes`.
+- **Styling**: use the theme tokens in `core/theme/` (`AppColors`,
+  `AppSpacing`, `AppRadius`, `AppFontSize`, and so on) instead of literal
+  colors and sizes.
+- **Magic numbers**: give them a named constant with a short comment saying
+  what they mean, as in `GenerateBalancedTeams`.
+- **Docs**: add a `///` comment to public classes and methods whose purpose or
+  error behavior isn't obvious from the name, including what they throw.
+
+## Database changes
+
+Player data is stored with [Drift](https://drift.simonbinder.eu/) in
+[app_database.dart](lib/src/shared/data/app_database.dart). Live users already
+have data on their devices, so schema changes must never lose it.
+
+When you change a table:
+
+1. Update the table definition.
+2. Increase `schemaVersion`, using a named constant for the new version.
+3. Handle the upgrade from the previous version in `onUpgrade`.
+4. Regenerate the bindings:
+
+   ```sh
+   fvm dart run build_runner build
+   ```
+
+5. Commit the regenerated `app_database.g.dart` with your change.
+6. Add or update tests in
+   [live_player_pool_repository_test.dart](test/src/shared/data/live_player_pool_repository_test.dart).
+7. Confirm existing rows still load. For example, players saved before
+   positions existed must keep working with an empty position list.
+
+## Team generation changes
+
+The balancing algorithm lives in
+[generate_balanced_teams.dart](lib/src/features/team_generator/domain/use_cases/generate_balanced_teams.dart).
+It must keep these guarantees:
+
+- Every playing player is assigned to a team.
+- Team sizes differ by at most one.
+- Invalid settings, or too few playing players, throw an `ArgumentError`.
+
+Pass a seeded `Random` in tests so results are deterministic, and cover any
+new behavior in
+[generate_balanced_teams_test.dart](test/src/features/team_generator/domain/use_cases/generate_balanced_teams_test.dart).
+
+## Tests
+
+```sh
+fvm flutter test
+```
+
+- Mirror the `lib/` path for new test files, for example
+  `lib/src/shared/state/foo.dart` → `test/src/shared/state/foo_test.dart`.
+- Override providers in a `ProviderScope` rather than relying on real storage.
+  Use an in-memory database (`NativeDatabase.memory()`) or a fake repository.
+- Add a test for every bug fix that fails without the fix.
+
+## Before you submit
+
+Check each of these:
+
+- [ ] `fvm dart format .` leaves no changes
+- [ ] `fvm flutter analyze` reports no issues
+- [ ] `fvm flutter test` passes
+- [ ] The change works in both the live and sample environments
+- [ ] Drift bindings are regenerated and a migration is added, if the schema
+      changed
+- [ ] [README.md](README.md) is updated, if user-facing behavior changed
+
+## Submitting a change
+
+- Keep each change focused on one thing.
+- Write commit messages in the imperative mood, with a short summary line, for
+  example `Add goalkeeper balancing to team generator`.
+- In the description, explain what changed and why, how you tested it, and
+  include screenshots for UI changes.
+
+## Reporting bugs and suggesting features
+
+When reporting a bug, include:
+
+- The steps to reproduce it
+- What you expected and what happened instead
+- The environment (live or sample), the device or simulator, and the OS
+  version
+- The output of `fvm flutter --version`
