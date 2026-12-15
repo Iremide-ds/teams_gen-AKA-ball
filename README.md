@@ -21,8 +21,8 @@ fine-tune the result by swapping players by hand, then share the teams as text.
 
 - [FVM](https://fvm.app/). The project pins Flutter 3.50.0 in [.fvmrc](.fvmrc);
   run `fvm install` to get it.
-- An Android emulator or device, or an iOS simulator or device (Xcode required
-  for iOS)
+- An Android emulator or device, an iOS simulator or device (Xcode required
+  for iOS), or Chrome for the web
 
 ### Install and run
 
@@ -30,16 +30,19 @@ fine-tune the result by swapping players by hand, then share the teams as text.
 fvm flutter pub get
 fvm flutter run -t lib/main.dart          # live environment
 fvm flutter run -t lib/main_sample.dart   # sample environment
+fvm flutter run -d chrome -t lib/main.dart  # web
+fvm flutter build web -t lib/main.dart    # web release build in build/web
 ```
 
 VS Code users can pick a configuration from [.vscode/launch.json](.vscode/launch.json):
-`ball (live)` or `ball (sample)`, each in debug, profile or release mode.
+`ball (live)` or `ball (sample)`, each in debug, profile or release mode, or
+`ball (live, web)` and `ball (sample, web)` to run in Chrome.
 
 ## Environments
 
 | Environment | Entry point | Player data |
 | --- | --- | --- |
-| Live | `lib/main.dart` | Local Drift database on Android and iOS. The pool starts empty; use **Add** to create players. |
+| Live | `lib/main.dart` | Local Drift database: SQLite on Android and iOS, IndexedDB or OPFS in the browser. The pool starts empty; use **Add** to create players. |
 | Sample | `lib/main_sample.dart` | In-memory sample players. Changes are lost on restart and never touch the live database. |
 
 Each entry point passes its `AppEnvironment` to `runBallApp`. App code reads
@@ -80,7 +83,8 @@ player again to cancel. A manual swap may make the teams less balanced.
 
 Use **Share teams** in the Generator or Teams tab to share the roster as text
 through the apps available on the device. Supported destinations depend on the
-device and installed apps.
+device and installed apps. On the web, browsers that support the Web Share API
+open the system share sheet; others copy the teams to the clipboard.
 
 ## Project structure
 
@@ -120,5 +124,43 @@ fvm dart run build_runner build           # regenerate Drift bindings
 After changing the database schema, regenerate the Drift bindings and add a
 migration in [app_database.dart](lib/src/shared/data/app_database.dart):
 bump `schemaVersion` and handle the upgrade in `onUpgrade`.
+
+### Web
+
+On the web, Drift runs SQLite from [web/sqlite3.wasm](web/sqlite3.wasm) in the
+worker [web/drift_worker.js](web/drift_worker.js). Both must match the resolved
+package versions in `pubspec.lock`. After upgrading `drift` or `sqlite3`,
+replace them:
+
+- `drift_worker.js`: copy it from the `drift` package in your pub cache
+  (`~/.pub-cache/hosted/pub.dev/drift-<version>/drift_worker.js`).
+- `sqlite3.wasm`: download it from the `sqlite3-<version>` release at
+  <https://github.com/simolus3/sqlite3.dart/releases>.
+
+The browser picks the storage backend. Serving the app with the
+`Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` headers enables the faster OPFS
+storage; without them the app uses IndexedDB.
+
+### App icon
+
+The icon sources are in [assets/icon/](assets/icon/): `app_icon.png` (iOS,
+Android legacy and web) and `app_icon_foreground.png` (the Android adaptive
+icon, drawn on `#005128`). `generate_icon.py` writes the SVGs these PNGs were
+rendered from (1024×1024, transparent background):
+
+```sh
+python3 assets/icon/generate_icon.py assets/icon/app_icon.svg full
+python3 assets/icon/generate_icon.py assets/icon/app_icon_foreground.svg fg
+```
+
+After replacing the PNGs, regenerate every platform's icons:
+
+```sh
+fvm dart run flutter_launcher_icons
+```
+
+The generator also changes `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
+in `ios/Runner.xcodeproj/project.pbxproj`; revert that change.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow.

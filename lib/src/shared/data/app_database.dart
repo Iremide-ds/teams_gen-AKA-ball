@@ -17,7 +17,17 @@ class StoredPlayers extends Table {
 @DriftDatabase(tables: [StoredPlayers])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: _databaseName));
+    : super(
+        executor ??
+            driftDatabase(
+              name: _databaseName,
+              // Served from web/; see README "Web" for how to update them.
+              web: DriftWebOptions(
+                sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                driftWorker: Uri.parse('drift_worker.js'),
+              ),
+            ),
+      );
 
   static const _databaseName = 'ball';
   static const _positionsAddedInVersion = 2;

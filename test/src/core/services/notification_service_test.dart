@@ -22,6 +22,10 @@ void main() {
       tester.element(find.byType(BallApp)),
     ).read(notificationServiceProvider);
 
+    service.showInfo('Copied');
+    await tester.pump();
+    expect(find.text('Copied'), findsOneWidget);
+
     service.showError('Toast failed');
     await tester.pump();
     expect(find.text('Toast failed'), findsOneWidget);

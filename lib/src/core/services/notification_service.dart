@@ -23,6 +23,21 @@ class NotificationService {
   final GlobalKey<NavigatorState> navigatorKey;
   final GlobalKey<ScaffoldMessengerState> messengerKey;
 
+  /// Shows [message] as a short-lived informational toast.
+  void showInfo(String message) {
+    final messenger = messengerKey.currentState;
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: errorDisplayDuration,
+        ),
+      );
+  }
+
   /// Shows [message] as a short-lived error toast.
   void showError(String message) {
     final messenger = messengerKey.currentState;
