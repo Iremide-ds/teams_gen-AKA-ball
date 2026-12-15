@@ -16,8 +16,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.transparent,
   });
 
-  static const seed = Colors.deepPurple;
-
   static const light = AppColors(
     background: Color(0xFFF7FBF3),
     surface: Colors.white,
@@ -30,6 +28,21 @@ class AppColors extends ThemeExtension<AppColors> {
     outlineStrong: Color(0xFF6F7A70),
     accent: Color(0xFF904D00),
     error: Color(0xFFBA1A1A),
+    transparent: Colors.transparent,
+  );
+
+  static const dark = AppColors(
+    background: Color(0xFF0F1510),
+    surface: Color(0xFF171D18),
+    surfaceVariant: Color(0xFF222B23),
+    primary: Color(0xFF8AD7A2),
+    onPrimary: Color(0xFF003919),
+    onSurface: Color(0xFFDFE4DC),
+    onSurfaceVariant: Color(0xFFBFC9BE),
+    outline: Color(0xFF3F4940),
+    outlineStrong: Color(0xFF89938A),
+    accent: Color(0xFFFFB77C),
+    error: Color(0xFFFFB4AB),
     transparent: Colors.transparent,
   );
 

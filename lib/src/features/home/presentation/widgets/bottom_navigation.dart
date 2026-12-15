@@ -54,22 +54,32 @@ class _NavItem extends StatelessWidget {
         ? context.colors.primary
         : context.colors.onSurfaceVariant;
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(tab.icon, size: AppIconSize.xl, color: color),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              tab.label,
-              style: TextStyle(
+      child: Semantics(
+        button: true,
+        selected: active,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                active ? tab.selectedIcon : tab.icon,
+                size: AppIconSize.xl,
                 color: color,
-                fontSize: AppFontSize.label,
-                fontWeight: FontWeight.w600,
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                tab.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: AppFontSize.label,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

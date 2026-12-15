@@ -33,41 +33,45 @@ class _NoTeamsYet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.shield_outlined,
-              size: AppIconSize.hero,
-              color: context.colors.primary,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'No teams generated',
-              style: TextStyle(
-                color: context.colors.onSurface,
-                fontSize: AppFontSize.title,
-                fontWeight: FontWeight.w700,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.shield_outlined,
+                size: AppIconSize.hero,
+                color: context.colors.primary,
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Choose a match format and generate balanced teams.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: context.colors.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ElevatedButton(
-              onPressed: onGenerate,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.primary,
-                foregroundColor: context.colors.onPrimary,
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'No teams generated',
+                style: TextStyle(
+                  color: context.colors.onSurface,
+                  fontSize: AppFontSize.title,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              child: const Text('Open generator'),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Choose a match format and generate balanced teams.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.colors.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ElevatedButton(
+                onPressed: onGenerate,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.colors.primary,
+                  foregroundColor: context.colors.onPrimary,
+                  minimumSize: const Size(0, AppSizes.minTouchTarget),
+                ),
+                child: const Text('Open generator'),
+              ),
+            ],
+          ),
         ),
       ),
     );

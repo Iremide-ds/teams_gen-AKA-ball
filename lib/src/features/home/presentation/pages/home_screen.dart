@@ -1,13 +1,12 @@
 import 'package:ball/src/core/data/enums/app_tab.dart';
+import 'package:ball/src/core/layout/window_size.dart';
 import 'package:ball/src/core/router/navigation_extensions.dart';
 import 'package:ball/src/core/router/routes.dart';
 import 'package:ball/src/core/services/notification_service.dart';
 import 'package:ball/src/core/theme/app_dimensions.dart';
 import 'package:ball/src/core/theme/color_extensions.dart';
 import 'package:ball/src/features/home/presentation/widgets/bottom_navigation.dart';
-import 'package:ball/src/features/player_pool/presentation/pages/player_pool_screen.dart';
-import 'package:ball/src/features/team_generator/presentation/pages/team_generator_screen.dart';
-import 'package:ball/src/features/teams/presentation/pages/teams_screen.dart';
+import 'package:ball/src/features/home/presentation/widgets/side_navigation.dart';
 import 'package:ball/src/shared/models/player.dart';
 import 'package:ball/src/shared/state/players_controller.dart';
 import 'package:ball/src/shared/widgets/app_header.dart';
@@ -15,21 +14,26 @@ import 'package:ball/src/shared/widgets/app_scaffold.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+/// The tabbed home page. The router owns which tab is shown, so each tab has
+/// its own URL; this page adapts the navigation to the window size.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({
+    required this.currentTab,
+    required this.onTabSelected,
+    required this.body,
+    super.key,
+  });
 
-  @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const _loadFailedMessage = 'Unable to load player data.';
 
-  AppTab _selectedTab = AppTab.pool;
+  final AppTab currentTab;
+  final ValueChanged<AppTab> onTabSelected;
 
-  void _selectTab(AppTab tab) => setState(() => _selectedTab = tab);
+  /// The current tab's page.
+  final Widget body;
 
   void _reportLoadFailure(
+    WidgetRef ref,
     AsyncValue<List<Player>>? previous,
     AsyncValue<List<Player>> next,
   ) {
@@ -39,29 +43,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    ref.listen(playersControllerProvider, _reportLoadFailure);
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(
+      playersControllerProvider,
+      (previous, next) => _reportLoadFailure(ref, previous, next),
+    );
     final players = ref.watch(playersControllerProvider);
     final playersReady =
         players.hasValue && !players.isLoading && !players.hasError;
+    final windowSize = WindowSize.of(context);
     return AppScaffold(
       header: AppHeader(
-        title: 'Player Pool',
+        title: currentTab.title,
         actions: [
           const _CreditsButton(),
-          const SizedBox(width: AppSpacing.sm),
-          _AddPlayerButton(enabled: playersReady),
+          if (currentTab == AppTab.pool) ...[
+            const SizedBox(width: AppSpacing.sm),
+            _AddPlayerButton(enabled: playersReady),
+          ],
         ],
       ),
-      body: _buildBody(players),
-      bottomNavigationBar: BottomNavigation(
-        selectedTab: _selectedTab,
-        onChanged: _selectTab,
-      ),
+      body: _buildBody(ref, players),
+      sideNavigation: windowSize.isAtLeastMedium
+          ? SideNavigation(
+              selectedTab: currentTab,
+              onChanged: onTabSelected,
+              extended: windowSize.isExpanded,
+            )
+          : null,
+      bottomNavigationBar: windowSize.isCompact
+          ? BottomNavigation(selectedTab: currentTab, onChanged: onTabSelected)
+          : null,
     );
   }
 
-  Widget _buildBody(AsyncValue<List<Player>> players) {
+  Widget _buildBody(WidgetRef ref, AsyncValue<List<Player>> players) {
     if (players.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -70,13 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onRetry: () => ref.invalidate(playersControllerProvider),
       );
     }
-    return switch (_selectedTab) {
-      AppTab.pool => const PlayerPoolScreen(),
-      AppTab.generator => const TeamGeneratorScreen(),
-      AppTab.teams => TeamsScreen(
-        onGenerate: () => _selectTab(AppTab.generator),
-      ),
-    };
+    return body;
   }
 }
 
@@ -128,38 +138,26 @@ class _CreditsButton extends StatelessWidget {
 class _AddPlayerButton extends StatelessWidget {
   const _AddPlayerButton({required this.enabled});
 
-  static const _height = 36.0;
-
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: enabled ? () => context.safelyPush(PlayerFormRoute()) : null,
-      child: Container(
-        height: _height,
+    return FilledButton.icon(
+      onPressed: enabled ? () => context.safelyPush(PlayerFormRoute()) : null,
+      style: FilledButton.styleFrom(
+        backgroundColor: context.colors.primary,
+        foregroundColor: context.colors.onPrimary,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        color: context.colors.primary,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.person_add_alt_1,
-              color: context.colors.onPrimary,
-              size: AppIconSize.md,
-            ),
-            const SizedBox(width: AppSpacing.xxs),
-            Text(
-              'Add',
-              style: TextStyle(
-                color: context.colors.onPrimary,
-                fontSize: AppFontSize.body,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        textStyle: const TextStyle(
+          fontSize: AppFontSize.body,
+          fontWeight: FontWeight.w600,
         ),
       ),
+      icon: const Icon(Icons.person_add_alt_1, size: AppIconSize.md),
+      label: const Text('Add'),
     );
   }
 }

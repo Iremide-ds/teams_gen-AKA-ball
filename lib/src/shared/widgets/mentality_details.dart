@@ -73,11 +73,13 @@ class _DetailsSection extends StatelessWidget {
             children: [
               Icon(icon, size: AppIconSize.md, color: context.colors.primary),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                title,
-                style: TextStyle(
-                  color: context.colors.onSurface,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: context.colors.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],

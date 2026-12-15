@@ -6,7 +6,7 @@ import 'package:ball/src/core/router/router.dart';
 import 'package:ball/src/core/state/environment_provider.dart';
 import 'package:ball/src/core/theme/app_colors.dart';
 import 'package:ball/src/features/home/presentation/pages/credits_screen.dart';
-import 'package:ball/src/features/home/presentation/pages/home_screen.dart';
+import 'package:ball/src/core/theme/app_theme.dart';
 import 'package:ball/src/features/player_pool/presentation/widgets/player_card.dart';
 import 'package:ball/src/shared/data/sample_player_pool_repository.dart';
 import 'package:ball/src/shared/data/app_database.dart';
@@ -204,11 +204,11 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
-        child: MaterialApp(
-          theme: ThemeData(extensions: [colors]),
-          home: const HomeScreen(),
-        ),
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          appThemeProvider.overrideWithValue(ThemeData(extensions: [colors])),
+        ],
+        child: const BallApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -235,7 +235,7 @@ void main() {
     await tester.tap(find.text('Generator'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(find.text('Team Generator')).style?.color,
+      tester.widget<Text>(find.text('Match format')).style?.color,
       Colors.red,
     );
   });
@@ -451,6 +451,14 @@ void main() {
     expect(container.read(teamSwapControllerProvider), isNull);
 
     await tester.tap(find.text('Teams'));
+    await tester.pumpAndSettle();
+    // Tabs keep their scroll position, so the Teams tab is still scrolled
+    // down to the first player.
+    await tester.scrollUntilVisible(
+      find.text('Share teams'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Share teams'));
     await tester.pumpAndSettle();

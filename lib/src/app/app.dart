@@ -14,6 +14,8 @@ class BallApp extends ConsumerWidget {
     return MaterialApp.router(
       title: AppStrings.appName,
       theme: ref.watch(appThemeProvider),
+      darkTheme: ref.watch(appDarkThemeProvider),
+      themeMode: ThemeMode.system,
       scaffoldMessengerKey: ref.watch(scaffoldMessengerKeyProvider),
       routerConfig: ref.watch(appRouterProvider),
       builder: (context, child) =>
