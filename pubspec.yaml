@@ -24,9 +24,25 @@ dev_dependencies:
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
   path: ^1.9.1
+  flutter_launcher_icons: ^0.14.0
 
 flutter:
   uses-material-design: true
 
   assets:
     - assets/images/football_players.png
+
+# App icons. Edit the sources in assets/icon/, then run:
+#   fvm dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: true
+  adaptive_icon_background: "#005128"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#005128"
+    theme_color: "#005128"

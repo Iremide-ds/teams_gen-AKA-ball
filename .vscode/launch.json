@@ -43,6 +43,20 @@
             "type": "dart",
             "program": "lib/main_sample.dart",
             "flutterMode": "release"
+        },
+        {
+            "name": "ball (live, web)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "chrome"
+        },
+        {
+            "name": "ball (sample, web)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main_sample.dart",
+            "deviceId": "chrome"
         }
     ]
 }
