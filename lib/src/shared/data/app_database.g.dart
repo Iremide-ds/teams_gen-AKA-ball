@@ -189,6 +189,8 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
   final String mentalityId;
   final int rating;
   final bool playing;
+
+  /// JSON list of position names; empty for players saved before positions.
   final String positions;
   const StoredPlayer({
     required this.id,

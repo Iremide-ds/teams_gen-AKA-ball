@@ -137,6 +137,51 @@ Check each of these:
 - In the description, explain what changed and why, how you tested it, and
   include screenshots for UI changes.
 
+## Releasing
+
+Releases are built by GitHub Actions; see the "CI and releases" section of the
+[README](README.md).
+
+1. Bump `version:` in [pubspec.yaml](pubspec.yaml) (the part before `+`; CI sets
+   the build number) and merge the change into `main`.
+2. Tag the commit and push the tag:
+
+   ```sh
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+
+3. The **Release Android** workflow publishes a GitHub release with the signed
+   APKs. Edit the generated notes if needed.
+
+### Signing key
+
+Release APKs are signed with the upload keystore stored in the repository
+secrets `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+`KEY_PASSWORD`. Android only installs an update if it is signed with the same
+key as the installed app, so **never lose or replace this keystore**. Keep a
+backup outside the repository.
+
+To create it (once):
+
+```sh
+keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 \
+  -validity 10000 -alias upload
+base64 -i upload-keystore.jks | pbcopy   # paste into ANDROID_KEYSTORE_BASE64
+```
+
+To build a signed release locally, put the keystore in `android/app/` and
+create `android/key.properties` (both are git-ignored):
+
+```properties
+storeFile=upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Without `key.properties`, release builds fall back to the debug key.
+
 ## Reporting bugs and suggesting features
 
 When reporting a bug, include:

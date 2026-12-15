@@ -1,5 +1,7 @@
 # ball
 
+[![CI](https://github.com/Iremide-ds/teams_gen-AKA-ball/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Iremide-ds/teams_gen-AKA-ball/actions/workflows/ci.yml)
+
 A Flutter app that builds balanced five-a-side teams from a pool of players.
 
 Add players with a 1–5 rating, one or more positions and a mentality, choose who
@@ -139,8 +141,10 @@ replace them:
 
 The browser picks the storage backend. Serving the app with the
 `Cross-Origin-Opener-Policy: same-origin` and
-`Cross-Origin-Embedder-Policy: require-corp` headers enables the faster OPFS
-storage; without them the app uses IndexedDB.
+`Cross-Origin-Embedder-Policy: credentialless` (or `require-corp`) headers
+enables the faster OPFS storage; without them the app uses IndexedDB.
+[firebase.json](firebase.json) sets these on Firebase Hosting. Build with
+`--no-web-resources-cdn` so CanvasKit is served from the same origin.
 
 ### App icon
 
@@ -163,4 +167,30 @@ fvm dart run flutter_launcher_icons
 The generator also changes `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
 in `ios/Runner.xcodeproj/project.pbxproj`; revert that change.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow.
+## CI and releases
+
+GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
+
+- **CI** ([ci.yml](.github/workflows/ci.yml)): on every push and pull request
+  to `develop` or `main`, checks formatting, runs the analyzer, checks that the
+  generated Drift bindings are up to date, runs the tests, and builds the web
+  app and a debug APK.
+- **Release Android** ([release-android.yml](.github/workflows/release-android.yml)):
+  pushing a `v*` tag builds signed per-ABI APKs and an app bundle, and attaches
+  the APKs to a GitHub release. Tags with a `-` (for example `v1.1.0-rc1`) are
+  marked as pre-releases.
+- **Deploy web** ([deploy-web.yml](.github/workflows/deploy-web.yml)): deploys
+  `main` to Firebase Hosting, and each pull request into `main` to a preview
+  channel that expires after 7 days. The Firebase project is set in
+  [.firebaserc](.firebaserc); the deploy step is skipped until the
+  `FIREBASE_SERVICE_ACCOUNT` secret is set.
+
+### Installing the Android app
+
+Download the APK for your device from the
+[latest release](https://github.com/Iremide-ds/teams_gen-AKA-ball/releases/latest)
+(`app-arm64-v8a-release.apk` suits almost every modern phone). To get updates
+automatically, add the repository to [Obtainium](https://obtainium.imranr.dev/).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow,
+including how to cut a release.
