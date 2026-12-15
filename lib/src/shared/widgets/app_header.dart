@@ -30,7 +30,8 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSizes.headerHeight,
+      // A minimum rather than a fixed height, so large text can grow it.
+      constraints: const BoxConstraints(minHeight: AppSizes.headerHeight),
       padding: EdgeInsets.symmetric(
         horizontal: _hasBackButton ? _subpagePadding : _topLevelPadding,
       ),
@@ -70,12 +71,16 @@ class AppHeader extends StatelessWidget {
       onPressed: onBack,
       icon: Icon(Icons.arrow_back, color: context.colors.onSurface),
     ),
-    Text(
-      title,
-      style: TextStyle(
-        color: context.colors.onSurface,
-        fontSize: AppFontSize.titleLarge,
-        fontWeight: FontWeight.w700,
+    Expanded(
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: context.colors.onSurface,
+          fontSize: AppFontSize.titleLarge,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
   ];

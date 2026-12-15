@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # Include the local composite actions, which Dependabot skips by default.
+    directories: ["/", "/.github/actions/*"]
+    target-branch: develop
+    schedule:
+      interval: weekly
+  - package-ecosystem: pub
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

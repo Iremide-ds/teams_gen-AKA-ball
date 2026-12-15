@@ -1,0 +1,32 @@
+name: Set up Flutter
+description: Installs the Flutter version pinned in .fvmrc and fetches packages.
+
+inputs:
+  java:
+    description: Also set up Java 17 for Android builds.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Read Flutter version from .fvmrc
+      id: fvm
+      shell: bash
+      run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        flutter-version: ${{ steps.fvm.outputs.version }}
+        channel: stable
+        cache: true
+
+    - if: inputs.java == 'true'
+      uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+      with:
+        distribution: temurin
+        java-version: "17"
+        cache: gradle
+
+    - name: Fetch packages
+      shell: bash
+      run: flutter pub get

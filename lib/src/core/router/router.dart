@@ -6,7 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: ref.watch(rootNavigatorKeyProvider),
-    routes: [for (final route in appRoutes) route.toGoRoute()],
+    routes: appRoutes,
   );
   ref.onDispose(router.dispose);
   return router;

@@ -6,6 +6,7 @@ class AppScaffold extends StatelessWidget {
     required this.body,
     this.header,
     this.bottomNavigationBar,
+    this.sideNavigation,
     super.key,
   });
 
@@ -13,18 +14,31 @@ class AppScaffold extends StatelessWidget {
   final Widget? header;
   final Widget? bottomNavigationBar;
 
+  /// Navigation shown beside the page on wider windows, such as a rail.
+  final Widget? sideNavigation;
+
   @override
   Widget build(BuildContext context) {
+    final sideNavigation = this.sideNavigation;
+    final page = Column(
+      children: [
+        ?header,
+        Expanded(child: body),
+      ],
+    );
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
         bottom: bottomNavigationBar == null,
-        child: Column(
-          children: [
-            ?header,
-            Expanded(child: body),
-          ],
-        ),
+        child: sideNavigation == null
+            ? page
+            : Row(
+                children: [
+                  sideNavigation,
+                  VerticalDivider(width: 1, color: context.colors.outline),
+                  Expanded(child: page),
+                ],
+              ),
       ),
       bottomNavigationBar: bottomNavigationBar,
     );

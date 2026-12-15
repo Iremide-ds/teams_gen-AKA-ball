@@ -49,3 +49,16 @@ app.*.map.json
 
 # FVM local SDK cache (the pinned version lives in .fvmrc)
 .fvm/
+
+# Android release signing (never commit these)
+/android/key.properties
+*.jks
+*.keystore
+
+# Firebase CLI cache
+.firebase/
+
+# AI agent skills installed locally (e.g. by firebase init)
+/.agents/
+/.claude/skills/
+/skills-lock.json
