@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:ball/src/core/data/constants/app_assets.dart';
+import 'package:ball/src/core/layout/window_size.dart';
 import 'package:ball/src/core/theme/app_dimensions.dart';
 import 'package:ball/src/core/theme/color_extensions.dart';
 import 'package:ball/src/features/player_pool/domain/squad_readiness.dart';
@@ -16,7 +19,10 @@ class SquadCard extends StatelessWidget {
     super.key,
   });
 
-  static const _imageHeight = 144.0;
+  /// The image keeps this shape on narrow cards and stops growing at
+  /// [_maxImageHeight] on wide ones.
+  static const _imageAspectRatio = 2.5;
+  static const _maxImageHeight = 144.0;
 
   final int playingCount;
   final int totalCount;
@@ -30,11 +36,22 @@ class SquadCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          SizedBox(
-            height: _imageHeight,
-            width: double.infinity,
-            child: Image.asset(AppAssets.footballPlayers, fit: BoxFit.cover),
-          ),
+          // Decorative, so it gives way to the content on short windows.
+          if (!WindowSize.isShort(context))
+            LayoutBuilder(
+              builder: (context, constraints) => SizedBox(
+                width: double.infinity,
+                height: math.min(
+                  constraints.maxWidth / _imageAspectRatio,
+                  _maxImageHeight,
+                ),
+                child: Image.asset(
+                  AppAssets.footballPlayers,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Row(

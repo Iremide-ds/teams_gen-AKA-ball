@@ -49,12 +49,22 @@ abstract final class AppSizes {
   static const double headerHeight = 56;
   static const double bottomNavigationHeight = 64;
 
-  /// Bottom padding for scrolling tab content so the last item clears the
-  /// bottom navigation.
-  static const double scrollBottomInset = 96;
+  /// Bottom padding for scrolling tab content. The navigation sits outside
+  /// the body, so this only needs to leave breathing room.
+  static const double scrollBottomInset = AppSpacing.xxl;
 
   /// Widest a centred reading column grows on large screens.
   static const double contentMaxWidth = 520;
+
+  /// Widest a multi-column page grows before centring on large screens.
+  static const double wideContentMaxWidth = 1200;
+
+  /// Width of the side panel in two-pane layouts, such as filters beside a
+  /// list or generator settings beside the teams.
+  static const double sidePaneWidth = 360;
+
+  /// Smallest comfortable touch target (Material guidance).
+  static const double minTouchTarget = 48;
 }
 
 abstract final class AppFonts {

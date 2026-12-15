@@ -1,16 +1,30 @@
+import 'dart:math' as math;
+
+import 'package:ball/src/core/layout/window_size.dart';
 import 'package:ball/src/core/router/navigation_extensions.dart';
 import 'package:ball/src/core/router/routes.dart';
 import 'package:ball/src/core/theme/app_dimensions.dart';
-import 'package:ball/src/core/theme/color_extensions.dart';
 import 'package:ball/src/features/player_pool/domain/models/player_status_filter.dart';
 import 'package:ball/src/features/player_pool/presentation/view_models/player_pool_controller.dart';
-import 'package:ball/src/features/player_pool/presentation/widgets/player_card.dart';
+import 'package:ball/src/features/player_pool/presentation/widgets/player_card_grid.dart';
 import 'package:ball/src/features/player_pool/presentation/widgets/player_details_sheet.dart';
+import 'package:ball/src/features/player_pool/presentation/widgets/player_pool_empty_state.dart';
+import 'package:ball/src/features/player_pool/presentation/widgets/player_search_field.dart';
+import 'package:ball/src/features/player_pool/presentation/widgets/player_status_filter_chips.dart';
 import 'package:ball/src/features/player_pool/presentation/widgets/squad_card.dart';
 import 'package:ball/src/shared/models/player.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PlayerPoolView extends StatelessWidget {
+/// The player pool tab. Adapts to the width it is given:
+///
+/// * compact: one scrolling column of cards;
+/// * medium: the same column with cards in two columns;
+/// * expanded: the squad summary and filters in a side pane beside a grid of
+///   cards.
+///
+/// `/` or Ctrl/Cmd+F focuses the search while the tab has focus.
+class PlayerPoolView extends StatefulWidget {
   const PlayerPoolView({
     required this.state,
     required this.onSearchChanged,
@@ -26,157 +40,206 @@ class PlayerPoolView extends StatelessWidget {
   final Future<void> Function(Player) onTogglePlayer;
   final Future<void> Function() onSelectAll;
 
-  Future<void> _openDetails(BuildContext context, Player player) async {
+  @override
+  State<PlayerPoolView> createState() => _PlayerPoolViewState();
+}
+
+class _PlayerPoolViewState extends State<PlayerPoolView> {
+  static const _mediumColumns = 2;
+  static const _contentPadding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.lg,
+    AppSpacing.lg,
+    AppSizes.scrollBottomInset,
+  );
+
+  late final _searchController = TextEditingController(
+    text: widget.state.searchQuery,
+  );
+  final _searchFocusNode = FocusNode(debugLabel: 'Player search');
+
+  PlayerPoolState get _state => widget.state;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    final isFind =
+        event.logicalKey == LogicalKeyboardKey.keyF &&
+        (keyboard.isControlPressed || keyboard.isMetaPressed);
+    // Let `/` through as text while the search is being typed in.
+    final isSlash =
+        !_searchFocusNode.hasFocus &&
+        (event.logicalKey == LogicalKeyboardKey.slash ||
+            event.character == '/');
+    if (!isFind && !isSlash) return KeyEventResult.ignored;
+    _searchFocusNode.requestFocus();
+    _searchController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _searchController.text.length,
+    );
+    return KeyEventResult.handled;
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    widget.onSearchChanged('');
+    widget.onStatusFilterChanged(PlayerStatusFilter.all);
+  }
+
+  Future<void> _openDetails(Player player) async {
     final wantsEdit = await PlayerDetailsSheet.show(context, player);
-    if (wantsEdit && context.mounted) {
+    if (wantsEdit && mounted) {
       await context.safelyPush(PlayerFormRoute(), player);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSizes.scrollBottomInset,
+    // A scope, so focus returns here (and the shortcuts keep working) when
+    // the search field is unfocused.
+    return FocusScope(
+      autofocus: true,
+      onKeyEvent: _handleKey,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          return switch (WindowSize.fromWidth(width)) {
+            WindowSize.compact => _buildColumn(width, columns: 1),
+            WindowSize.medium => _buildColumn(width, columns: _mediumColumns),
+            WindowSize.expanded => _buildTwoPane(),
+          };
+        },
       ),
-      children: [
-        SquadCard(
-          playingCount: state.playingCount,
-          totalCount: state.players.length,
-          averageRating: state.averageRating,
-          onSelectAll: onSelectAll,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _SearchField(onChanged: onSearchChanged),
-        const SizedBox(height: AppSpacing.md),
-        _StatusFilterChips(state: state, onChanged: onStatusFilterChanged),
-        const SizedBox(height: AppSpacing.md),
-        for (final player in state.visiblePlayers)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: PlayerCard(
-              player: player,
-              onTap: () => _openDetails(context, player),
-              onPlayingChanged: () => onTogglePlayer(player),
-            ),
+    );
+  }
+
+  /// One scrolling column, centred and capped on wide windows.
+  Widget _buildColumn(double width, {required int columns}) {
+    final gutter = math.max(
+      AppSpacing.lg,
+      (width - AppSizes.wideContentMaxWidth) / 2,
+    );
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: _contentPadding.copyWith(left: gutter, right: gutter),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildSquadCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    ..._buildFilters(wrapChips: false),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ),
+              ),
+              _buildPlayers(columns),
+            ],
           ),
+        ),
       ],
     );
   }
-}
 
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
-
-  static const _height = 40.0;
-
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.zero,
-      borderSide: BorderSide(color: context.colors.outline),
-    );
-    return SizedBox(
-      height: _height,
-      child: TextField(
-        onChanged: onChanged,
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: context.colors.surface,
-          isDense: true,
-          prefixIcon: Icon(
-            Icons.search,
-            size: AppIconSize.lg,
-            color: context.colors.onSurfaceVariant,
-          ),
-          hintText: 'Search by name or mentality...',
-          hintStyle: TextStyle(
-            color: context.colors.onSurfaceVariant,
-            fontSize: AppFontSize.body,
-          ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          border: border,
-          enabledBorder: border,
+  /// Squad summary and filters in a side pane, beside a grid of players.
+  Widget _buildTwoPane() {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: AppSizes.wideContentMaxWidth,
         ),
-      ),
-    );
-  }
-}
-
-class _StatusFilterChips extends StatelessWidget {
-  const _StatusFilterChips({required this.state, required this.onChanged});
-
-  final PlayerPoolState state;
-  final ValueChanged<PlayerStatusFilter> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final filter in PlayerStatusFilter.values)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: _FilterChip(
-                label: '${filter.label} (${state.countFor(filter)})',
-                selected: state.statusFilter == filter,
-                onTap: () => onChanged(filter),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: AppSizes.sidePaneWidth,
+              child: SingleChildScrollView(
+                padding: _contentPadding.copyWith(right: 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildSquadCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    ..._buildFilters(wrapChips: true),
+                  ],
+                ),
               ),
             ),
-        ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final listWidth =
+                      constraints.maxWidth - _contentPadding.horizontal;
+                  return CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: _contentPadding,
+                        sliver: _buildPlayers(
+                          SliverPlayerCardGrid.columnsFor(listWidth),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
-}
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  Widget _buildSquadCard() {
+    return SquadCard(
+      playingCount: _state.playingCount,
+      totalCount: _state.players.length,
+      averageRating: _state.averageRating,
+      onSelectAll: widget.onSelectAll,
+    );
+  }
 
-  static const _height = 28.0;
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: Container(
-        height: _height,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? context.colors.primary
-              : context.colors.surfaceVariant,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(
-            color: selected ? context.colors.primary : context.colors.outline,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected
-                ? context.colors.onPrimary
-                : context.colors.onSurfaceVariant,
-            fontSize: AppFontSize.label,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+  List<Widget> _buildFilters({required bool wrapChips}) {
+    return [
+      PlayerSearchField(
+        controller: _searchController,
+        focusNode: _searchFocusNode,
+        onChanged: widget.onSearchChanged,
       ),
+      const SizedBox(height: AppSpacing.sm),
+      PlayerStatusFilterChips(
+        state: _state,
+        onChanged: widget.onStatusFilterChanged,
+        wrap: wrapChips,
+      ),
+    ];
+  }
+
+  /// The players as a sliver, or a message when there are none to show.
+  Widget _buildPlayers(int columns) {
+    if (_state.players.isEmpty) {
+      return const SliverToBoxAdapter(child: PlayerPoolEmptyState.noPlayers());
+    }
+    final players = _state.visiblePlayers;
+    if (players.isEmpty) {
+      return SliverToBoxAdapter(
+        child: PlayerPoolEmptyState.noMatches(onClearFilters: _clearFilters),
+      );
+    }
+    return SliverPlayerCardGrid(
+      players: players,
+      columns: columns,
+      onOpen: _openDetails,
+      onToggle: widget.onTogglePlayer,
     );
   }
 }
