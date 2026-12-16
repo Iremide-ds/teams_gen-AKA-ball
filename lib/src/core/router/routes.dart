@@ -1,6 +1,7 @@
 import 'package:ball/src/core/data/enums/app_tab.dart';
 import 'package:ball/src/features/home/presentation/pages/credits_screen.dart';
 import 'package:ball/src/features/home/presentation/pages/home_screen.dart';
+import 'package:ball/src/features/match_history/presentation/pages/match_history_screen.dart';
 import 'package:ball/src/features/player_pool/presentation/pages/player_form_screen.dart';
 import 'package:ball/src/features/player_pool/presentation/pages/player_pool_screen.dart';
 import 'package:ball/src/features/team_generator/presentation/pages/team_generator_screen.dart';
@@ -64,6 +65,7 @@ Widget _tabPage(AppTab tab) => switch (tab) {
   AppTab.pool => const PlayerPoolScreen(),
   AppTab.generator => const TeamGeneratorScreen(),
   AppTab.teams => const TeamsScreen(),
+  AppTab.history => const MatchHistoryScreen(),
 };
 
 /// A page of the app; [RouteParams] is the type of data passed when pushing it.

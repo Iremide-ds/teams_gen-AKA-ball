@@ -1,3 +1,5 @@
+import 'package:ball/src/shared/data/match_history_repository_provider.dart';
+import 'package:ball/src/shared/data/sample_match_history_repository.dart';
 import 'package:ball/src/app/app.dart';
 import 'package:ball/src/core/services/notification_service.dart';
 import 'package:ball/src/shared/data/player_pool_repository_provider.dart';
@@ -12,6 +14,9 @@ void main() {
         overrides: [
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
+          ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
           ),
         ],
         child: const BallApp(),

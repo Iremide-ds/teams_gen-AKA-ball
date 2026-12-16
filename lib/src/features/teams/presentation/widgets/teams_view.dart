@@ -20,7 +20,7 @@ class TeamsView extends StatelessWidget {
         AppSpacing.lg,
         AppSizes.scrollBottomInset,
       ),
-      children: [GeneratedTeamsList(teams: teams)],
+      children: [GeneratedTeamsList(teams: teams, showRecordResult: true)],
     );
   }
 }

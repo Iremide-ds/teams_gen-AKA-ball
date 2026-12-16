@@ -1,3 +1,6 @@
+import 'package:ball/src/shared/data/match_history_repository_provider.dart';
+import 'package:ball/src/shared/data/sample_match_history_repository.dart';
+
 import 'dart:async';
 
 import 'package:ball/src/app/app.dart';
@@ -31,7 +34,12 @@ void main() {
     final repository = _SlowSaveRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -60,7 +68,12 @@ void main() {
     final repository = _DelayedRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -78,7 +91,12 @@ void main() {
     final repository = _FailOnceRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -100,7 +118,12 @@ void main() {
     final repository = SamplePlayerPoolRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -119,6 +142,9 @@ void main() {
         overrides: [
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
+          ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
           ),
         ],
         child: const BallApp(),
@@ -150,6 +176,9 @@ void main() {
         overrides: [
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
+          ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
           ),
         ],
         child: const BallApp(),
@@ -206,6 +235,9 @@ void main() {
       ProviderScope(
         overrides: [
           playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
           appThemeProvider.overrideWithValue(ThemeData(extensions: [colors])),
         ],
         child: const BallApp(),
@@ -246,7 +278,12 @@ void main() {
     final repository = SamplePlayerPoolRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -330,6 +367,9 @@ void main() {
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
           ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
         ],
         child: const BallApp(),
       ),
@@ -398,6 +438,9 @@ void main() {
         overrides: [
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
+          ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
           ),
         ],
         child: const BallApp(),
@@ -486,6 +529,9 @@ void main() {
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
           ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
         ],
         child: const BallApp(),
       ),
@@ -519,6 +565,9 @@ void main() {
         overrides: [
           playerPoolRepositoryProvider.overrideWithValue(
             SamplePlayerPoolRepository(),
+          ),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
           ),
         ],
         child: const BallApp(),
@@ -702,7 +751,12 @@ void main() {
     final repository = _FailingEditRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -731,7 +785,12 @@ void main() {
     final repository = SamplePlayerPoolRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
@@ -761,7 +820,12 @@ void main() {
     final repository = _FailingRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [playerPoolRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          playerPoolRepositoryProvider.overrideWithValue(repository),
+          matchHistoryRepositoryProvider.overrideWithValue(
+            SampleMatchHistoryRepository(withSampleMatches: false),
+          ),
+        ],
         child: const BallApp(),
       ),
     );
