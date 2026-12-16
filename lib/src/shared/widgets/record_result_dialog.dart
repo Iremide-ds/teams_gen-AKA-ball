@@ -6,18 +6,35 @@ import 'package:ball/src/shared/models/team.dart';
 import 'package:ball/src/shared/widgets/number_stepper_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The score of each team, in the order of the teams, and when the match was
-/// played.
-typedef MatchResultInput = ({List<int> scores, DateTime playedAt});
+/// The teams that played, as indexes into the dialog's teams in their order,
+/// the score of each of them, and when the match was played.
+typedef MatchResultInput = ({
+  List<int> teamIndexes,
+  List<int> scores,
+  DateTime playedAt,
+});
 
-/// Asks for the final score of each team and the date of the match.
+/// Asks which teams played, their final scores and the date of the match.
+///
+/// A match is always between two teams. With more teams generated, they take
+/// turns playing each other on the matchday, so the dialog starts with the
+/// first two chosen and lets the user pick the pair that played.
 class RecordResultDialog extends StatefulWidget {
-  const RecordResultDialog({required this.teams, this.today, super.key});
+  const RecordResultDialog({
+    required this.teams,
+    this.playedOn,
+    this.today,
+    super.key,
+  });
 
   /// How far back the date picker goes.
   static const _historyYears = 5;
 
   final List<Team> teams;
+
+  /// The date the dialog starts on, such as the day of the last match
+  /// recorded; defaults to today.
+  final DateTime? playedOn;
 
   /// Defaults to now; injectable for tests.
   final DateTime? today;
@@ -25,10 +42,11 @@ class RecordResultDialog extends StatefulWidget {
   /// Shows the dialog and completes with the result, or null if cancelled.
   static Future<MatchResultInput?> show(
     BuildContext context,
-    List<Team> teams,
-  ) => showDialog<MatchResultInput>(
+    List<Team> teams, {
+    DateTime? playedOn,
+  }) => showDialog<MatchResultInput>(
     context: context,
-    builder: (_) => RecordResultDialog(teams: teams),
+    builder: (_) => RecordResultDialog(teams: teams, playedOn: playedOn),
   );
 
   @override
@@ -43,11 +61,39 @@ class _RecordResultDialogState extends State<RecordResultDialog> {
   late final DateTime _today = DateUtils.dateOnly(
     widget.today ?? DateTime.now(),
   );
-  late DateTime _playedOn = _today;
+  late DateTime _playedOn = _initialPlayedOn;
 
-  bool get _valid => _scores.every(
-    (score) => score != null && score <= MatchTeamResult.maxScore,
-  );
+  static const _teamsPerMatch = 2;
+
+  /// Indexes of the two teams that played, at most [_teamsPerMatch].
+  late final _selected = <int>{0, 1};
+
+  List<int> get _selectedIndexes => [
+    for (final (index, _) in widget.teams.indexed)
+      if (_selected.contains(index)) index,
+  ];
+
+  DateTime get _initialPlayedOn {
+    final playedOn = widget.playedOn;
+    if (playedOn == null) return _today;
+    final day = DateUtils.dateOnly(playedOn);
+    return day.isAfter(_today) ? _today : day;
+  }
+
+  bool get _valid =>
+      _selected.length == _teamsPerMatch &&
+      _selectedIndexes.every((index) {
+        final score = _scores[index];
+        return score != null && score <= MatchTeamResult.maxScore;
+      });
+
+  void _toggleTeam(int index, bool selected) => setState(() {
+    if (selected) {
+      _selected.add(index);
+    } else {
+      _selected.remove(index);
+    }
+  });
 
   @override
   void dispose() {
@@ -86,9 +132,14 @@ class _RecordResultDialogState extends State<RecordResultDialog> {
     );
   }
 
-  void _save() => Navigator.of(
-    context,
-  ).pop<MatchResultInput>((scores: [..._scores.nonNulls], playedAt: _playedAt));
+  void _save() {
+    final indexes = _selectedIndexes;
+    Navigator.of(context).pop<MatchResultInput>((
+      teamIndexes: indexes,
+      scores: [for (final index in indexes) _scores[index]!],
+      playedAt: _playedAt,
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,23 +153,58 @@ class _RecordResultDialogState extends State<RecordResultDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Enter the final score for each team.',
+              widget.teams.length > _teamsPerMatch
+                  ? 'Choose the two teams that played, then enter their final '
+                        'scores. Record each match of the matchday separately.'
+                  : 'Enter the final score for each team.',
               style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.lg),
-            for (final (index, team) in widget.teams.indexed) ...[
-              NumberStepperField(
-                controller: _controllers[index],
-                label: team.name,
-                min: 0,
-                max: MatchTeamResult.maxScore,
-                decrementTooltip: 'Lower ${team.name} score',
-                incrementTooltip: 'Raise ${team.name} score',
-                errorText: _scores[index] == null ? 'Enter a score' : null,
-                onChanged: (score) => setState(() => _scores[index] = score),
+            if (widget.teams.length > _teamsPerMatch) ...[
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final (index, team) in widget.teams.indexed)
+                    FilterChip(
+                      label: Text(team.name),
+                      selected: _selected.contains(index),
+                      // Once two are chosen, unchoose one to pick another.
+                      onSelected:
+                          _selected.contains(index) ||
+                              _selected.length < _teamsPerMatch
+                          ? (selected) => _toggleTeam(index, selected)
+                          : null,
+                    ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              if (_selected.length < _teamsPerMatch)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    'Choose two teams.',
+                    style: TextStyle(
+                      color: context.colors.error,
+                      fontSize: AppFontSize.bodySmall,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.lg),
             ],
+            for (final (index, team) in widget.teams.indexed)
+              if (_selected.contains(index)) ...[
+                NumberStepperField(
+                  controller: _controllers[index],
+                  label: team.name,
+                  min: 0,
+                  max: MatchTeamResult.maxScore,
+                  decrementTooltip: 'Lower ${team.name} score',
+                  incrementTooltip: 'Raise ${team.name} score',
+                  errorText: _scores[index] == null ? 'Enter a score' : null,
+                  onChanged: (score) => setState(() => _scores[index] = score),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
             OutlinedButton.icon(
               onPressed: _pickDate,
               icon: const Icon(Icons.event, size: AppIconSize.md),

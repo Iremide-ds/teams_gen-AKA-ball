@@ -21,8 +21,16 @@ class _RecordResultButtonState extends ConsumerState<RecordResultButton> {
 
   bool _saving = false;
 
+  /// The day of the last match saved, so the next match of the same
+  /// matchday starts on it.
+  DateTime? _lastPlayedOn;
+
   Future<void> _record() async {
-    final result = await RecordResultDialog.show(context, widget.teams);
+    final result = await RecordResultDialog.show(
+      context,
+      widget.teams,
+      playedOn: _lastPlayedOn,
+    );
     if (result == null || !mounted) return;
     setState(() => _saving = true);
     final notifications = ref.read(notificationServiceProvider);
@@ -30,10 +38,13 @@ class _RecordResultButtonState extends ConsumerState<RecordResultButton> {
       await ref
           .read(matchHistoryControllerProvider.notifier)
           .recordResult(
-            teams: widget.teams,
+            teams: [
+              for (final index in result.teamIndexes) widget.teams[index],
+            ],
             scores: result.scores,
             playedAt: result.playedAt,
           );
+      _lastPlayedOn = result.playedAt;
       notifications.showInfo(_savedMessage);
     } catch (error, stackTrace) {
       notifications.reportError(error, stackTrace, _saveFailedMessage);

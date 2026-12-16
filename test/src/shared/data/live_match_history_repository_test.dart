@@ -59,9 +59,8 @@ void main() {
     final newer = await live.recordMatch(
       playedAt: DateTime(2026, 12, 8, 18),
       teams: [
-        _team('Team A', 1, [(3, 'Chidi', 5)]),
-        _team('Team B', 1, [(1, 'Ade', 4)]),
-        _team('Team C', 0, [(2, 'Bola', 3)]),
+        _team('Team B', 1, [(3, 'Chidi', 5)]),
+        _team('Team C', 1, [(1, 'Ade', 4), (2, 'Bola', 3)]),
       ],
     );
     firstContainer.dispose();
@@ -86,20 +85,16 @@ void main() {
       ),
       [(1, 'Ade', 4), (2, 'Bola', 3)],
     );
-    expect(loaded.first.teams.map((team) => team.name), [
-      'Team A',
-      'Team B',
-      'Team C',
-    ]);
+    expect(loaded.first.teams.map((team) => team.name), ['Team B', 'Team C']);
 
     await repository.deleteMatch(older.id);
     final remaining = await repository.loadMatches();
     expect(remaining.single.id, newer.id);
-    expect(remaining.single.teams, hasLength(3));
+    expect(remaining.single.teams, hasLength(2));
     // The deleted match's teams and players are gone too.
     expect(
       await reopened.select(reopened.storedMatchTeams).get(),
-      hasLength(3),
+      hasLength(2),
     );
     expect(
       await reopened.select(reopened.storedMatchPlayers).get(),

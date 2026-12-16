@@ -63,11 +63,18 @@ class MatchTeamResult {
             players.length;
 
   /// Throws an [ArgumentError] unless [teams] is a match that can be
-  /// recorded: at least two teams, each with players, scores from 0 to
-  /// [maxScore], and nobody on more than one team.
+  /// recorded: exactly two teams, each with players, scores from 0 to
+  /// [maxScore], and nobody on both teams.
+  ///
+  /// With more teams generated, they take turns playing each other in
+  /// separate matches on the same matchday.
   static void ensureValidMatch(List<MatchTeamResult> teams) {
-    if (teams.length < 2) {
-      throw ArgumentError.value(teams, 'teams', 'A match needs two teams');
+    if (teams.length != 2) {
+      throw ArgumentError.value(
+        teams,
+        'teams',
+        'A match is played between exactly two teams',
+      );
     }
     final seen = <int>{};
     for (final team in teams) {
@@ -90,7 +97,7 @@ class MatchTeamResult {
           throw ArgumentError.value(
             teams,
             'teams',
-            '${player.name} is on more than one team',
+            '${player.name} is on both teams',
           );
         }
       }
@@ -110,11 +117,16 @@ class MatchRecord {
   final DateTime playedAt;
   final List<MatchTeamResult> teams;
 
+  /// The day the match was played, at midnight. Teams can play several
+  /// matches on one matchday.
+  DateTime get matchday =>
+      DateTime(playedAt.year, playedAt.month, playedAt.day);
+
   int get _topScore =>
       teams.fold(0, (top, team) => team.score > top ? team.score : top);
 
-  /// A team wins with the outright highest score; teams tied on the highest
-  /// score draw; every other team loses.
+  /// The team with the higher score wins and the other loses; level scores
+  /// are a draw.
   MatchOutcome outcomeFor(int teamIndex) {
     final top = _topScore;
     final score = teams[teamIndex].score;

@@ -19,26 +19,22 @@ MatchRecord _match(List<MatchTeamResult> teams, {int id = 1}) =>
     MatchRecord(id: id, playedAt: DateTime(2026, 12, 1), teams: teams);
 
 void main() {
-  test('the outright top score wins and everyone else loses', () {
+  test('the higher score wins and the other team loses', () {
     final match = _match([
-      _team('A', 3, [1]),
-      _team('B', 1, [2]),
-      _team('C', 2, [3]),
+      _team('A', 1, [1]),
+      _team('B', 3, [2]),
     ]);
-    expect(match.outcomeFor(0), MatchOutcome.win);
-    expect(match.outcomeFor(1), MatchOutcome.loss);
-    expect(match.outcomeFor(2), MatchOutcome.loss);
+    expect(match.outcomeFor(0), MatchOutcome.loss);
+    expect(match.outcomeFor(1), MatchOutcome.win);
   });
 
-  test('teams tied on the top score draw and the rest lose', () {
+  test('level scores are a draw', () {
     final match = _match([
       _team('A', 2, [1]),
       _team('B', 2, [2]),
-      _team('C', 0, [3]),
     ]);
     expect(match.outcomeFor(0), MatchOutcome.draw);
     expect(match.outcomeFor(1), MatchOutcome.draw);
-    expect(match.outcomeFor(2), MatchOutcome.loss);
     expect(
       _match([
         _team('A', 0, [1]),
@@ -75,6 +71,15 @@ void main() {
     expect(
       () => MatchTeamResult.ensureValidMatch([
         _team('A', 1, [1]),
+      ]),
+      throwsArgumentError,
+    );
+    // Only two teams can play each other.
+    expect(
+      () => MatchTeamResult.ensureValidMatch([
+        _team('A', 1, [1]),
+        _team('B', 1, [2]),
+        _team('C', 0, [3]),
       ]),
       throwsArgumentError,
     );

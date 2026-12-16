@@ -269,7 +269,8 @@ class _PlayerStatsCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Attended ${stats.played} of ${stats.eligibleMatches} '
+              'Attended ${stats.matchdaysAttended} of '
+              '${stats.eligibleMatchdays} matchdays '
               '(${_percentLabel(stats.attendanceRate)})'
               '${lastPlayed == null ? '' : ' · Last ${DateLabel.format(lastPlayed)}'}',
               style: secondary,
@@ -380,24 +381,74 @@ class _RatingSuggestionBanner extends StatelessWidget {
   }
 }
 
+/// Matches under a heading for each matchday, newest first. Teams can play
+/// several matches on one matchday.
 class _MatchList extends StatelessWidget {
   const _MatchList({required this.matches, required this.onDelete});
 
+  /// Newest first.
   final List<MatchRecord> matches;
   final ValueChanged<MatchRecord> onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final byMatchday = <DateTime, List<MatchRecord>>{};
+    for (final match in matches) {
+      byMatchday.putIfAbsent(match.matchday, () => []).add(match);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final match in matches)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: _MatchCard(
-              key: ValueKey(match.id),
-              match: match,
-              onDelete: () => onDelete(match),
+        for (final MapEntry(key: day, value: dayMatches)
+            in byMatchday.entries) ...[
+          _MatchdayHeading(day: day, matchCount: dayMatches.length),
+          const SizedBox(height: AppSpacing.sm),
+          for (final (index, match) in dayMatches.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: _MatchCard(
+                key: ValueKey(match.id),
+                match: match,
+                // Newest first, so the last match listed was played first.
+                label: dayMatches.length == 1
+                    ? 'Match'
+                    : 'Match ${dayMatches.length - index}',
+                onDelete: () => onDelete(match),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _MatchdayHeading extends StatelessWidget {
+  const _MatchdayHeading({required this.day, required this.matchCount});
+
+  final DateTime day;
+  final int matchCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            DateLabel.format(day),
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: AppFontSize.titleSmall,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        if (matchCount > 1)
+          Text(
+            '$matchCount matches',
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: AppFontSize.bodySmall,
             ),
           ),
       ],
@@ -406,9 +457,17 @@ class _MatchList extends StatelessWidget {
 }
 
 class _MatchCard extends StatelessWidget {
-  const _MatchCard({required this.match, required this.onDelete, super.key});
+  const _MatchCard({
+    required this.match,
+    required this.label,
+    required this.onDelete,
+    super.key,
+  });
 
   final MatchRecord match;
+
+  /// Where the match came in its matchday, e.g. `Match 2`.
+  final String label;
   final VoidCallback onDelete;
 
   @override
@@ -429,7 +488,7 @@ class _MatchCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  DateLabel.format(match.playedAt),
+                  label,
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: AppFontSize.bodySmall,

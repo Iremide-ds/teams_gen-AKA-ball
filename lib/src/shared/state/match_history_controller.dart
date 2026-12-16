@@ -30,7 +30,8 @@ class MatchHistoryController extends AsyncNotifier<List<MatchRecord>> {
   /// Records [teams] with the score at the same index in [scores].
   ///
   /// Throws an [ArgumentError] if the lists differ in length or the result is
-  /// not a valid match; see [MatchTeamResult.ensureValidMatch].
+  /// not a valid match, such as one without exactly two teams; see
+  /// [MatchTeamResult.ensureValidMatch].
   Future<MatchRecord> recordResult({
     required List<Team> teams,
     required List<int> scores,

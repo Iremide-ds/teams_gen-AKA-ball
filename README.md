@@ -94,18 +94,24 @@ open the system share sheet; others copy the teams to the clipboard.
 ### Match history
 
 After a game, open the Teams tab and select **Record result**. Enter each
-team's score and, if the game was not today, its date. The line-ups are saved
-with each player's name and rating at the time, so later edits don't rewrite
-history. Delete a mistaken result from the History tab.
+team's score and, if the game was not today, its date. Teams can play several
+matches on one matchday, but a match is always between two teams: with three
+or more teams, choose the two that played and record each match of the
+rotation in turn. The dialog keeps the date of
+the last match saved, so a past matchday only needs picking once. The line-ups
+are saved with each player's name and rating at the time, so later edits don't
+rewrite history. The History tab lists matches under their matchday; delete a
+mistaken result there.
 
-The team with the outright highest score wins; teams tied on the highest score
-draw; every other team loses. For each player the History tab shows:
+The team with the higher score wins and the other loses; level scores are a
+draw. For each player the History tab shows:
 
 - **Record**: matches played, wins, draws, losses and win rate.
 - **Streak**: the run of identical results in their latest matches, such as
   `W3`.
-- **Attendance**: matches played out of those recorded since their first one,
-  so new players aren't counted absent from games before they joined.
+- **Attendance**: matchdays attended out of those recorded since their first
+  one, so new players aren't counted absent from games before they joined, and
+  sitting out one match of a rotation doesn't count as missing the day.
 
 ### Suggested ratings
 

@@ -20,7 +20,8 @@ class PlayerStats {
     required this.wins,
     required this.draws,
     required this.losses,
-    required this.eligibleMatches,
+    required this.matchdaysAttended,
+    required this.eligibleMatchdays,
     required this.currentStreak,
     required this.lastPlayed,
   });
@@ -31,9 +32,13 @@ class PlayerStats {
   final int draws;
   final int losses;
 
-  /// Matches recorded since the player's first one, including it: the
-  /// matches they could have attended.
-  final int eligibleMatches;
+  /// Matchdays on which the player played at least one match.
+  final int matchdaysAttended;
+
+  /// Matchdays recorded since the player's first one, including it: the
+  /// matchdays they could have attended. Attendance counts matchdays, not
+  /// matches, because teams can play several matches on one matchday.
+  final int eligibleMatchdays;
 
   /// Null when the player has no matches.
   final Streak? currentStreak;
@@ -48,9 +53,9 @@ class PlayerStats {
   /// Share of matches won, from 0 to 1; 0 with no matches.
   double get winRate => hasPlayed ? wins / played : 0;
 
-  /// Share of eligible matches attended, from 0 to 1; 0 with no matches.
+  /// Share of eligible matchdays attended, from 0 to 1; 0 with no matches.
   double get attendanceRate =>
-      eligibleMatches == 0 ? 0 : played / eligibleMatches;
+      eligibleMatchdays == 0 ? 0 : matchdaysAttended / eligibleMatchdays;
 }
 
 /// Works out each player's wins, draws, losses, streak and attendance.
@@ -72,9 +77,12 @@ class CalculatePlayerStats {
       // The pool's current names win over names copied into old matches.
       for (final player in players) player.id: player.name,
     };
+    final matchdays = [
+      for (final day in {for (final match in ordered) match.matchday}) day,
+    ];
     final stats = [
       for (final MapEntry(key: id, value: name) in names.entries)
-        _statsFor(id, name, ordered),
+        _statsFor(id, name, ordered, matchdays),
     ];
     return stats..sort(_compare);
   }
@@ -83,17 +91,18 @@ class CalculatePlayerStats {
     int playerId,
     String name,
     List<MatchRecord> chronological,
+    List<DateTime> matchdays,
   ) {
     var wins = 0;
     var draws = 0;
     var losses = 0;
-    int? firstMatchIndex;
+    final attended = <DateTime>{};
     final outcomes = <MatchOutcome>[];
     DateTime? lastPlayed;
-    for (final (index, match) in chronological.indexed) {
+    for (final match in chronological) {
       final teamIndex = match.teamIndexOf(playerId);
       if (teamIndex < 0) continue;
-      firstMatchIndex ??= index;
+      attended.add(match.matchday);
       lastPlayed = match.playedAt;
       final outcome = match.outcomeFor(teamIndex);
       outcomes.add(outcome);
@@ -112,9 +121,10 @@ class CalculatePlayerStats {
       wins: wins,
       draws: draws,
       losses: losses,
-      eligibleMatches: firstMatchIndex == null
+      matchdaysAttended: attended.length,
+      eligibleMatchdays: attended.isEmpty
           ? 0
-          : chronological.length - firstMatchIndex,
+          : matchdays.length - matchdays.indexOf(attended.first),
       currentStreak: _currentStreak(outcomes),
       lastPlayed: lastPlayed,
     );
