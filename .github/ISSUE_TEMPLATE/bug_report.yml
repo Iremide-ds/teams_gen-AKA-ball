@@ -1,0 +1,93 @@
+name: Bug report
+description: Something in ball doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please check the
+        [open issues](https://github.com/Iremide-ds/teams_gen-AKA-ball/issues)
+        first, in case it's already reported. For security problems, follow
+        [SECURITY.md](https://github.com/Iremide-ds/teams_gen-AKA-ball/blob/main/SECURITY.md)
+        instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Pool tab
+        2. Add a player with ...
+        3. Open the Generator tab and select ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Pool
+        - Generator
+        - Teams
+        - History
+        - Sharing
+        - Installing or updating
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Web
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      description: The release (for example v1.0.0), or the commit if you built it yourself.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS or browser
+      placeholder: Pixel 8, Android 16 / iPhone 15, iOS 26 / Chrome 143 on macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Only relevant if you built the app yourself. Releases use the live environment.
+      options:
+        - Live (lib/main.dart)
+        - Sample (lib/main_sample.dart)
+  - type: textarea
+    id: flutter-version
+    attributes:
+      label: Output of `fvm flutter --version`
+      description: Only if you built the app yourself.
+      render: shell
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Error messages, console output or screenshots that show the problem.

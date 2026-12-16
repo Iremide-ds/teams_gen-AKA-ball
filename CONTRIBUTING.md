@@ -3,6 +3,9 @@
 Thanks for helping improve ball. This guide covers how to set up the project,
 the conventions the code follows, and what to check before you submit a change.
 
+Everyone taking part is expected to follow the
+[code of conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 1. Install [FVM](https://fvm.app/), then install the Flutter version pinned in
@@ -135,11 +138,23 @@ Check each of these:
 
 ## Submitting a change
 
+Day-to-day work happens on `develop`; `main` holds what has been released.
+
+1. Fork the repository, or create a branch if you have write access, from
+   `develop`. Name it after the change, for example
+   `feature/goalkeeper-balancing` or `fix/swap-crash`.
+2. Open a pull request into `develop`. The pull request template lists what to
+   include and the checks above.
+3. CI must pass before the change is merged.
+
 - Keep each change focused on one thing.
 - Write commit messages in the imperative mood, with a short summary line, for
   example `Add goalkeeper balancing to team generator`.
 - In the description, explain what changed and why, how you tested it, and
   include screenshots for UI changes.
+
+By contributing, you agree that your contributions are licensed under the
+[MIT License](LICENSE).
 
 ## Releasing
 
@@ -147,16 +162,18 @@ Releases are built by GitHub Actions; see the "CI and releases" section of the
 [README](README.md).
 
 1. Bump `version:` in [pubspec.yaml](pubspec.yaml) (the part before `+`; CI sets
-   the build number) and merge the change into `main`.
+   the build number) on `develop`, then merge `develop` into `main`.
 2. Tag the commit and push the tag:
 
    ```sh
+   git checkout main && git pull
    git tag v1.1.0
    git push origin v1.1.0
    ```
 
 3. The **Release Android** workflow publishes a GitHub release with the signed
-   APKs. Edit the generated notes if needed.
+   APK. Edit the generated notes if needed. Pushing to `main` also deploys the
+   web app.
 
 ### Signing key
 
@@ -188,10 +205,15 @@ Without `key.properties`, release builds fall back to the debug key.
 
 ## Reporting bugs and suggesting features
 
-When reporting a bug, include:
+[Open an issue](https://github.com/Iremide-ds/teams_gen-AKA-ball/issues/new/choose)
+and pick the **Bug report** or **Feature request** template. For bugs, include
+the steps to reproduce it, what you expected and what happened instead, the
+app version, and the device and OS or browser. If you built the app yourself,
+also give the environment (live or sample) and the output of
+`fvm flutter --version`.
 
-- The steps to reproduce it
-- What you expected and what happened instead
-- The environment (live or sample), the device or simulator, and the OS
-  version
-- The output of `fvm flutter --version`
+For a larger change, open a feature request first so the approach can be
+agreed before you write the code.
+
+Don't report security problems in public issues; follow
+[SECURITY.md](SECURITY.md) instead.

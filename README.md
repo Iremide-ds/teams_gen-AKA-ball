@@ -216,8 +216,8 @@ GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
   generated Drift bindings are up to date, runs the tests, and builds the web
   app and a debug APK.
 - **Release Android** ([release-android.yml](.github/workflows/release-android.yml)):
-  pushing a `v*` tag builds signed per-ABI APKs and an app bundle, and attaches
-  the APKs to a GitHub release. Tags with a `-` (for example `v1.1.0-rc1`) are
+  pushing a `v*` tag builds a signed universal APK and an app bundle, and
+  attaches the APK to a GitHub release. Tags with a `-` (for example `v1.1.0-rc1`) are
   marked as pre-releases.
 - **Deploy web** ([deploy-web.yml](.github/workflows/deploy-web.yml)): deploys
   `main` to Firebase Hosting, and each pull request into `main` to a preview
@@ -227,10 +227,19 @@ GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
 
 ### Installing the Android app
 
-Download the APK for your device from the
-[latest release](https://github.com/Iremide-ds/teams_gen-AKA-ball/releases/latest)
-(`app-arm64-v8a-release.apk` suits almost every modern phone). To get updates
+Download `app-release.apk` from the
+[latest release](https://github.com/Iremide-ds/teams_gen-AKA-ball/releases/latest);
+it runs on every Android device the app supports. To get updates
 automatically, add the repository to [Obtainium](https://obtainium.imranr.dev/).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow,
-including how to cut a release.
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full
+workflow, including how to cut a release, and follow the
+[code of conduct](CODE_OF_CONDUCT.md). Report bugs and suggest features through
+the [issue templates](https://github.com/Iremide-ds/teams_gen-AKA-ball/issues/new/choose);
+report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+ball is released under the [MIT License](LICENSE).
