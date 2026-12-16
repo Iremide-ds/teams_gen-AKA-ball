@@ -2,7 +2,7 @@ import 'package:ball/src/core/layout/window_size.dart';
 import 'package:ball/src/core/theme/app_dimensions.dart';
 import 'package:ball/src/core/theme/color_extensions.dart';
 import 'package:ball/src/features/team_generator/presentation/view_models/team_generator_controller.dart';
-import 'package:ball/src/features/team_generator/presentation/widgets/number_stepper_field.dart';
+import 'package:ball/src/shared/widgets/number_stepper_field.dart';
 import 'package:ball/src/shared/models/team.dart';
 import 'package:ball/src/shared/widgets/generated_teams_list.dart';
 import 'package:ball/src/shared/widgets/outlined_card.dart';

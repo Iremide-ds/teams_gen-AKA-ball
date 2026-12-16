@@ -14,11 +14,13 @@ typedef _SamplePlayer = ({
 
 /// In-memory sample players; changes are lost when the app restarts.
 class SamplePlayerPoolRepository implements PlayerPoolRepository {
-  SamplePlayerPoolRepository()
-    : _players = [
-        for (final (index, sample) in _samplePlayers.indexed)
-          _toPlayer(index + 1, sample),
-      ];
+  SamplePlayerPoolRepository() : _players = initialPlayers;
+
+  /// The sample players as they are before any changes, with ids from 1.
+  static List<Player> get initialPlayers => [
+    for (final (index, sample) in _samplePlayers.indexed)
+      _toPlayer(index + 1, sample),
+  ];
 
   static const _samplePlayers = <_SamplePlayer>[
     (name: 'Marcus Bell', mentality: .winner, rating: 5, playing: true),

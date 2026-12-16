@@ -1,3 +1,5 @@
+import 'package:ball/src/shared/data/match_history_repository_provider.dart';
+import 'package:ball/src/shared/data/sample_match_history_repository.dart';
 import 'package:ball/src/app/app.dart';
 import 'package:ball/src/shared/data/player_pool_repository_provider.dart';
 import 'package:ball/src/shared/data/sample_player_pool_repository.dart';
@@ -28,6 +30,9 @@ Future<ProviderContainer> _pumpApp(
       overrides: [
         playerPoolRepositoryProvider.overrideWithValue(
           SamplePlayerPoolRepository(),
+        ),
+        matchHistoryRepositoryProvider.overrideWithValue(
+          SampleMatchHistoryRepository(withSampleMatches: false),
         ),
       ],
       child: const BallApp(),

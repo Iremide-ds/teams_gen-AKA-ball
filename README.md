@@ -13,8 +13,10 @@ fine-tune the result by swapping players by hand, then share the teams as text.
 - **Pool**: add, edit and browse players. Mark who is playing, or select
   everyone at once.
 - **Generator**: create balanced teams from every player marked as playing.
-- **Teams**: view the generated teams, swap players between them, and share the
-  line-ups.
+- **Teams**: view the generated teams, swap players between them, share the
+  line-ups, and record the final score.
+- **History**: browse recorded matches, see each player's wins, draws, losses,
+  streak and attendance, and apply rating changes suggested by their results.
 - **Credits**: the people behind the app.
 
 ## Getting started
@@ -44,12 +46,13 @@ VS Code users can pick a configuration from [.vscode/launch.json](.vscode/launch
 
 | Environment | Entry point | Player data |
 | --- | --- | --- |
-| Live | `lib/main.dart` | Local Drift database: SQLite on Android and iOS, IndexedDB or OPFS in the browser. The pool starts empty; use **Add** to create players. |
-| Sample | `lib/main_sample.dart` | In-memory sample players. Changes are lost on restart and never touch the live database. |
+| Live | `lib/main.dart` | Local Drift database: SQLite on Android and iOS, IndexedDB or OPFS in the browser. The pool and match history start empty; use **Add** to create players. |
+| Sample | `lib/main_sample.dart` | In-memory sample players and four weekly sample matches. Changes are lost on restart and never touch the live database. |
 
 Each entry point passes its `AppEnvironment` to `runBallApp`. App code reads
 the current environment through `environmentProvider`, and
-`playerPoolRepositoryProvider` uses it to choose the live or sample repository.
+`playerPoolRepositoryProvider` and `matchHistoryRepositoryProvider` use it to
+choose the live or sample repositories.
 
 ## How it works
 
@@ -88,6 +91,36 @@ through the apps available on the device. Supported destinations depend on the
 device and installed apps. On the web, browsers that support the Web Share API
 open the system share sheet; others copy the teams to the clipboard.
 
+### Match history
+
+After a game, open the Teams tab and select **Record result**. Enter each
+team's score and, if the game was not today, its date. The line-ups are saved
+with each player's name and rating at the time, so later edits don't rewrite
+history. Delete a mistaken result from the History tab.
+
+The team with the outright highest score wins; teams tied on the highest score
+draw; every other team loses. For each player the History tab shows:
+
+- **Record**: matches played, wins, draws, losses and win rate.
+- **Streak**: the run of identical results in their latest matches, such as
+  `W3`.
+- **Attendance**: matches played out of those recorded since their first one,
+  so new players aren't counted absent from games before they joined.
+
+### Suggested ratings
+
+Ratings start as a judgement call; results can refine them. Before each match,
+every team's chance against each opponent is predicted from the gap between
+their average ratings, Elo-style. A player gains 0.2 × (actual − predicted)
+rating points per match, so an upset win earns the most and a draw between
+even teams earns nothing. Once a player has played at least three matches at
+their current rating, those points are added to the rating and rounded. If the
+result differs, the History tab suggests it, and **Apply** saves it.
+
+Only matches played at the current rating count, so after you apply a
+suggestion the player starts afresh at the new rating. See
+[suggest_player_ratings.dart](lib/src/features/match_history/domain/use_cases/suggest_player_ratings.dart).
+
 ## Project structure
 
 ```
@@ -102,9 +135,10 @@ lib/
       player_pool/       Player list, player form, details sheet
       team_generator/    Generator screen and balancing algorithm
       teams/             Generated teams view
+      match_history/     History tab, player stats and rating suggestions
     shared/
-      data/              Drift database and player pool repositories
-      models/            Player, team, rating, position, mentality
+      data/              Drift database, player pool and match history repositories
+      models/            Player, team, match, rating, position, mentality
       state/             Shared Riverpod controllers
       widgets/           Reusable widgets
 test/                    Unit and widget tests, mirroring lib/

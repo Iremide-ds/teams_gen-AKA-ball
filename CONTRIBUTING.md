@@ -38,7 +38,7 @@ Code lives under `lib/src/`, split into layers:
 - `core/`: app-wide concerns such as the environment, routing, theme,
   logging and notifications.
 - `features/<feature>/`: one folder per feature (`home`, `player_pool`,
-  `team_generator`, `teams`), each split into:
+  `team_generator`, `teams`, `match_history`), each split into:
   - `domain/`: models and use cases with no Flutter UI code.
   - `presentation/`: `pages/`, `widgets/` and `view_models/`.
 - `shared/`: data, models, state and widgets used by more than one feature.
@@ -54,9 +54,9 @@ second feature needs it.
 - **Imports**: use package imports (`package:ball/...`), not relative imports.
 - **State**: use Riverpod providers and controllers. Read the environment
   through `environmentProvider`; don't branch on entry points elsewhere.
-- **Data access**: go through `PlayerPoolRepository`. Any change to the
-  interface needs matching changes in both `LivePlayerPoolRepository` and
-  `SamplePlayerPoolRepository`.
+- **Data access**: go through `PlayerPoolRepository` for players and
+  `MatchHistoryRepository` for recorded matches. Any change to an interface
+  needs matching changes in both its live and sample implementations.
 - **Navigation**: add pages as `AppRoute` subclasses in
   [routes.dart](lib/src/core/router/routes.dart) and register them in
   `appRoutes`.
@@ -87,7 +87,9 @@ When you change a table:
 
 5. Commit the regenerated `app_database.g.dart` with your change.
 6. Add or update tests in
-   [live_player_pool_repository_test.dart](test/src/shared/data/live_player_pool_repository_test.dart).
+   [live_player_pool_repository_test.dart](test/src/shared/data/live_player_pool_repository_test.dart)
+   or
+   [live_match_history_repository_test.dart](test/src/shared/data/live_match_history_repository_test.dart).
 7. Confirm existing rows still load. For example, players saved before
    positions existed must keep working with an empty position list.
 
@@ -115,6 +117,8 @@ fvm flutter test
   `lib/src/shared/state/foo.dart` → `test/src/shared/state/foo_test.dart`.
 - Override providers in a `ProviderScope` rather than relying on real storage.
   Use an in-memory database (`NativeDatabase.memory()`) or a fake repository.
+  Widget tests that pump `BallApp` should override both
+  `playerPoolRepositoryProvider` and `matchHistoryRepositoryProvider`.
 - Add a test for every bug fix that fails without the fix.
 
 ## Before you submit
