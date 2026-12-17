@@ -2,17 +2,23 @@ import 'dart:math' as math;
 
 import 'package:ball/src/core/theme/app_dimensions.dart';
 import 'package:ball/src/shared/models/team.dart';
+import 'package:ball/src/shared/widgets/record_result_button.dart';
 import 'package:ball/src/shared/widgets/share_teams_button.dart';
 import 'package:ball/src/shared/widgets/team_card.dart';
 import 'package:ball/src/shared/widgets/team_swap_instructions.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Generated teams with the share action and swap instructions above them.
+/// Generated teams with the share action, optionally the record-result
+/// action, and swap instructions above them.
 ///
 /// Teams sit side by side in columns when there is room, one column on
 /// narrow screens.
 class GeneratedTeamsList extends StatelessWidget {
-  const GeneratedTeamsList({required this.teams, super.key});
+  const GeneratedTeamsList({
+    required this.teams,
+    this.showRecordResult = false,
+    super.key,
+  });
 
   /// Narrowest a team card gets before the grid drops a column.
   static const minCardWidth = 280.0;
@@ -24,9 +30,16 @@ class GeneratedTeamsList extends StatelessWidget {
 
   final List<Team> teams;
 
+  /// Whether to offer recording the match result beside sharing.
+  final bool showRecordResult;
+
   @override
   Widget build(BuildContext context) {
     if (teams.isEmpty) return const SizedBox.shrink();
+    final actions = _TeamActions(
+      teams: teams,
+      showRecordResult: showRecordResult,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = math.min(
@@ -47,11 +60,11 @@ class GeneratedTeamsList extends StatelessWidget {
                     children: [
                       const Expanded(child: TeamSwapInstructions()),
                       const SizedBox(width: AppSpacing.md),
-                      ShareTeamsButton(teams: teams),
+                      actions,
                     ],
                   )
                 else ...[
-                  ShareTeamsButton(teams: teams),
+                  actions,
                   const SizedBox(height: AppSpacing.md),
                   const TeamSwapInstructions(),
                 ],
@@ -76,6 +89,28 @@ class GeneratedTeamsList extends StatelessWidget {
     if (columns == 1) return math.min(available, AppSizes.contentMaxWidth);
     final capped = columns * maxCardWidth + (columns - 1) * _gap;
     return math.min(available, capped);
+  }
+}
+
+/// Sharing and, if [showRecordResult], recording the result, wrapping onto
+/// a second line when there is not room for both.
+class _TeamActions extends StatelessWidget {
+  const _TeamActions({required this.teams, required this.showRecordResult});
+
+  final List<Team> teams;
+  final bool showRecordResult;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!showRecordResult) return ShareTeamsButton(teams: teams);
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        ShareTeamsButton(teams: teams),
+        RecordResultButton(teams: teams),
+      ],
+    );
   }
 }
 

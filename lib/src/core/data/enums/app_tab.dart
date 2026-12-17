@@ -22,6 +22,13 @@ enum AppTab {
     path: '/teams',
     icon: Icons.shield_outlined,
     selectedIcon: Icons.shield,
+  ),
+  history(
+    label: 'History',
+    title: 'Match History',
+    path: '/history',
+    icon: Icons.emoji_events_outlined,
+    selectedIcon: Icons.emoji_events,
   );
 
   const AppTab({
